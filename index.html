@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>La Aventura de las Palabras</title>
+<style>
+:root{
+  --bg:#FFF6E5; --ink:#3B2A1A; --soft:#8A6F55;
+  --c1:#FF7A59; --c2:#2EC4B6; --c3:#FFB703; --c4:#8E7DFF; --c5:#3FA34D;
+  --card:#FFFFFF; --shadow:0 6px 0 rgba(59,42,26,.15);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  background-image:radial-gradient(circle at 10% 20%,#FFE3B8 0 60px,transparent 61px),radial-gradient(circle at 90% 80%,#D9F5F1 0 90px,transparent 91px),radial-gradient(circle at 85% 10%,#FFD9CF 0 40px,transparent 41px);
+  background-attachment:fixed;overflow-x:hidden}
+.app{max-width:980px;margin:0 auto;padding:14px 16px 40px;min-height:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:clamp(16px,3.5vw,22px)}
+.brand .owl{font-size:34px}
+.hbtns{display:flex;gap:8px}
+.ibtn{border:0;background:var(--card);border-radius:14px;padding:8px 12px;font-size:20px;box-shadow:var(--shadow);cursor:pointer;color:var(--ink);font-family:inherit}
+.ibtn small{font-size:13px;font-weight:700}
+.stars{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow);font-weight:800;font-size:18px}
+h1{font-size:clamp(28px,6vw,48px);margin:8px 0 4px;text-align:center;line-height:1.1}
+.sub{text-align:center;color:var(--soft);font-size:clamp(15px,3vw,19px);margin:0 0 18px}
+.screen{display:none;animation:fade .35s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.island{border:0;border-radius:26px;padding:18px 12px 14px;color:#fff;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.18);font-family:inherit;text-align:center;position:relative;transition:transform .15s}
+.island:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.island .big{font-size:58px;display:block;line-height:1.1}
+.island b{display:block;font-size:19px;margin-top:6px}
+.island span.lvl{display:block;font-size:13px;opacity:.95;margin-top:3px}
+.island .done{position:absolute;top:8px;right:12px;font-size:22px}
+.mascot{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+.mascot .owl{font-size:52px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.bubble{font-size:clamp(16px,3.4vw,21px);font-weight:700;flex:1}
+.speak{border:0;background:var(--c3);border-radius:50%;width:52px;height:52px;font-size:24px;cursor:pointer;box-shadow:var(--shadow);flex:none}
+.panel{background:var(--card);border-radius:26px;padding:18px;box-shadow:var(--shadow)}
+.progress{height:14px;background:#F1E4CF;border-radius:10px;overflow:hidden;margin:4px 0 14px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c2),var(--c5));transition:width .4s}
+.center{text-align:center}
+.item{font-size:clamp(90px,22vw,150px);line-height:1;margin:6px 0;display:inline-block;cursor:pointer}
+.item.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.2)}}
+.word{font-size:clamp(22px,5vw,32px);font-weight:800;letter-spacing:.5px}
+.row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:14px}
+.choice{border:4px solid transparent;background:#FFF9EF;border-radius:24px;padding:12px 14px;min-width:120px;font-size:52px;cursor:pointer;box-shadow:var(--shadow);font-family:inherit;color:var(--ink);transition:transform .12s}
+.choice small{display:block;font-size:17px;font-weight:800;margin-top:4px}
+.choice:active{transform:scale(.95)}
+.choice.ok{border-color:var(--c5);background:#E6F7E8}
+.choice.bad{border-color:var(--c1);animation:shake .4s}
+.choice.sel{border-color:var(--c4);background:#EEEBFF}
+.choice.gone{opacity:.25;pointer-events:none}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.basket{min-width:150px;padding:14px 10px}
+.clue{font-size:clamp(19px,4vw,25px);font-weight:700;background:#FFF2D6;border-radius:18px;padding:10px 14px;margin:8px auto;max-width:620px;animation:fade .3s}
+.sentence{font-size:clamp(20px,4.4vw,28px);font-weight:800;margin:10px 0}
+.sentence .e{font-size:1.6em;vertical-align:middle}
+.btn{border:0;border-radius:18px;padding:14px 22px;font-size:19px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.18);font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.slots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:120px;padding:10px;border:3px dashed #E7D3B3;border-radius:20px;margin:10px 0}
+.tile{background:#fff;border-radius:18px;padding:8px 12px;box-shadow:var(--shadow);font-size:44px;cursor:pointer;border:0;font-family:inherit;color:var(--ink);min-width:96px}
+.tile small{display:block;font-size:17px;font-weight:800}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:10px auto}
+.pairs .col{display:flex;flex-direction:column;gap:12px}
+.pairs .choice{min-width:0;width:100%}
+.feedback{min-height:34px;font-size:22px;font-weight:800;margin-top:12px}
+.end{font-size:96px;animation:pop 1s infinite}
+.guide h2{margin:4px 0 8px;font-size:24px}
+.guide h3{margin:16px 0 6px;color:var(--c1);font-size:18px}
+.guide p,.guide li{font-size:16px;line-height:1.55}
+.guide table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.guide td,.guide th{border:1px solid #EAD9BF;padding:8px;vertical-align:top;text-align:left}
+.guide th{background:#FFF2D6}
+.back{margin-bottom:12px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="app">
+  <header>
+    <div class="brand"><span class="owl">🦉</span>La Aventura de las Palabras</div>
+    <div class="hbtns">
+      <div class="stars">⭐ <span id="starCount">0</span></div>
+      <button class="ibtn" id="soundBtn" title="Sonido">🔊</button>
+      <button class="ibtn" onclick="go('guide')" title="Guía para la docente">📘 <small>Docente</small></button>
+    </div>
+  </header>
+
+  <!-- INICIO -->
+  <section class="screen on" id="home">
+    <h1>¡Hola, exploradores!</h1>
+    <p class="sub">Viaja por 5 islas y gana estrellas jugando con las palabras</p>
+    <div class="mascot">
+      <span class="owl">🦉</span>
+      <div class="bubble" id="homeMsg">Soy Lulú, la lechuza. ¡Elige una isla para empezar!</div>
+      <button class="speak" onclick="say(document.getElementById('homeMsg').textContent)">🔈</button>
+    </div>
+    <div class="map" id="map"></div>
+    <footer>Juego didáctico de intervención semántica · Educación Inicial (4 a 5 años)</footer>
+  </section>
+
+  <!-- PANTALLA DE JUEGO -->
+  <section class="screen" id="game">
+    <button class="ibtn back" onclick="go('home')">⬅️ <small>Islas</small></button>
+    <div class="mascot">
+      <span class="owl">🦉</span>
+      <div class="bubble" id="gMsg"></div>
+      <button class="speak" id="gSpeak">🔈</button>
+    </div>
+    <div class="panel">
+      <div class="progress"><i id="bar"></i></div>
+      <div id="stage" class="center"></div>
+      <div class="feedback center" id="fb"></div>
+    </div>
+  </section>
+
+  <!-- FIN DE ISLA -->
+  <section class="screen center" id="win">
+    <div class="panel">
+      <div class="end">🏆</div>
+      <h1 id="winTitle">¡Muy bien!</h1>
+      <p class="sub" id="winSub"></p>
+      <div class="row">
+        <button class="btn" style="background:var(--c2)" onclick="go('home')">🗺️ Otras islas</button>
+        <button class="btn" style="background:var(--c1)" onclick="start(current)">🔁 Jugar otra vez</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUÍA DOCENTE -->
+  <section class="screen" id="guide">
+    <button class="ibtn back" onclick="go('home')">⬅️ <small>Volver al juego</small></button>
+    <div class="panel guide">
+      <h2>📘 Guía para la docente</h2>
+      <p><b>Propósito:</b> fortalecer el desarrollo semántico de niños y niñas de 4 y 5 años mediante juegos de intervención a nivel de <b>palabra</b>, <b>oración</b> y <b>discurso</b>: vocabulario nuevo, categorización, identificación por pistas, detección de absurdos, asociación por complementariedad y construcción de oraciones.</p>
+
+      <h3>Las 5 islas y lo que trabaja cada una</h3>
+      <table>
+        <tr><th>Isla</th><th>Nivel</th><th>Qué desarrolla</th></tr>
+        <tr><td>🧺 Encuentra la categoría</td><td>Palabra</td><td>Agrupar por familias semánticas (animales, frutas, ropa).</td></tr>
+        <tr><td>🔍 Palabra escondida</td><td>Palabra</td><td>Identificar un objeto a partir de pistas de forma, uso y lugar.</td></tr>
+        <tr><td>🤪 Oraciones absurdas</td><td>Oración</td><td>Detectar y corregir errores de significado.</td></tr>
+        <tr><td>🔗 Parejas que se complementan</td><td>Palabra – oración</td><td>Asociar por complementariedad (llave–puerta) y formar una oración con el par.</td></tr>
+        <tr><td>🧩 Arma la frase</td><td>Oración – discurso</td><td>Ordenar palabras con imagen para formar oraciones con sentido y luego contar una mini historia.</td></tr>
+      </table>
+
+      <h3>Cómo aplicarlo en el aula</h3>
+      <ul>
+        <li><b>Grupal:</b> proyecta el juego en la pizarra o el televisor. Un niño o niña pasa a tocar la respuesta y el grupo la valida.</li>
+        <li><b>En pequeños grupos:</b> úsalo en una tablet o celular en el sector de lenguaje (3 a 4 niños por equipo).</li>
+        <li><b>Sin internet ni pantalla:</b> imprime o dibuja las mismas imágenes como tarjetas y juega igual (canastas de cajas, tarjetas de parejas, tiras para armar frases).</li>
+        <li>Duración sugerida: una isla por día, de 10 a 15 minutos.</li>
+      </ul>
+
+      <h3>Recomendaciones de la sesión aplicadas</h3>
+      <ul>
+        <li><b>Multisensorial:</b> cada imagen se puede tocar y escuchar (voz), y se invita a hacer el gesto o el sonido del objeto.</li>
+        <li><b>Intencionado y contextualizado:</b> se usan palabras de su entorno (casa, comida, animales) y cada acierto se convierte en una oración de uso real.</li>
+        <li><b>Lúdico:</b> recompensas con estrellas, refuerzo positivo y error sin castigo (se puede volver a intentar).</li>
+        <li><b>Del nivel palabra al discurso:</b> las islas avanzan de nombrar y clasificar a formar oraciones y contar.</li>
+        <li><b>Preguntas para mediar:</b> “¿Por qué va en esa canasta?”, “¿Qué otra cosa es parecida?”, “¿Cómo lo dirías bien?”, “¿Y después qué pasó?”.</li>
+      </ul>
+
+      <h3>Sustento teórico</h3>
+      <ul>
+        <li>Spencer et al. (2024): enseñar vocabulario dentro de narraciones mejora su comprensión y su uso, también en el tiempo.</li>
+        <li>Madsen et al. (2023), currículo <i>Story Friends</i>: la instrucción explícita de vocabulario en preescolar es más efectiva con exposición repetida y apoyo de cuentos.</li>
+        <li>Brooks et al. (2024): combinar el sonido y el significado de la palabra mejora el aprendizaje del vocabulario enseñado.</li>
+        <li>Ansari et al. (2025): revisión de intervenciones de vocabulario con recomendaciones para niños con dificultades del lenguaje.</li>
+        <li>Coronado-Chancafe (2021): los recursos didácticos se relacionan con el desarrollo léxico-semántico en niños de 3 años.</li>
+      </ul>
+
+      <h3>Adaptaciones</h3>
+      <ul>
+        <li><b>3 años:</b> juega solo las islas 1, 2 y 4; la docente lee las pistas despacio y señala.</li>
+        <li><b>5 años:</b> después de cada isla, pide que inventen su propia oración o pista para sus compañeros.</li>
+        <li><b>Necesidades educativas:</b> la voz, las imágenes grandes y los botones amplios facilitan la participación; se puede jugar con apoyo mano a mano.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- VOZ ---------- */
+let soundOn = true, voice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v=>/es[-_](PE|MX|US|419)/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t){
+  if(!soundOn || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu,''));
+  u.lang = voice ? voice.lang : 'es-ES'; if(voice) u.voice = voice;
+  u.rate = .9; u.pitch = 1.15;
+  speechSynthesis.speak(u);
+}
+document.getElementById('soundBtn').onclick = e=>{
+  soundOn = !soundOn; e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+  if(!soundOn && 'speechSynthesis' in window) speechSynthesis.cancel();
+};
+
+/* ---------- ESTADO ---------- */
+let stars = 0, current = null, step = 0, done = {};
+try{ stars = +localStorage.getItem('adp_stars')||0; done = JSON.parse(localStorage.getItem('adp_done')||'{}'); }catch(e){}
+const $ = id=>document.getElementById(id);
+function addStar(n=1){ stars+=n; $('starCount').textContent=stars; try{localStorage.setItem('adp_stars',stars)}catch(e){} }
+$('starCount').textContent = stars;
+const shuffle = a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); window.scrollTo(0,0); if(id==='home') drawMap(); }
+function msg(t){ $('gMsg').textContent=t; $('gSpeak').onclick=()=>say(t); say(t); }
+function fb(t,color){ $('fb').textContent=t; $('fb').style.color=color||'var(--c5)'; }
+function bar(i,n){ $('bar').style.width=(i/n*100)+'%'; }
+const PRAISE = ['¡Muy bien!','¡Excelente!','¡Genial!','¡Lo lograste!','¡Súper!'];
+const praise = ()=>PRAISE[Math.random()*PRAISE.length|0];
+const RETRY = 'Casi… ¡inténtalo otra vez!';
+
+/* ---------- DATOS ---------- */
+const GAMES = {
+  cat:{name:'Encuentra la categoría',icon:'🧺',color:'var(--c1)',lvl:'Nivel palabra'},
+  hid:{name:'Palabra escondida',icon:'🔍',color:'var(--c2)',lvl:'Nivel palabra'},
+  abs:{name:'Oraciones absurdas',icon:'🤪',color:'var(--c4)',lvl:'Nivel oración'},
+  par:{name:'Parejas que se complementan',icon:'🔗',color:'var(--c3)',lvl:'Palabra y oración'},
+  fra:{name:'Arma la frase',icon:'🧩',color:'var(--c5)',lvl:'Oración y discurso'}
+};
+const BASKETS = [{k:'a',e:'🐾',t:'Animales'},{k:'f',e:'🍎',t:'Frutas'},{k:'r',e:'👕',t:'Ropa'}];
+const CAT_ITEMS = [
+  {e:'🐶',w:'perro',k:'a'},{e:'🍌',w:'plátano',k:'f'},{e:'🧦',w:'medias',k:'r'},{e:'🐱',w:'gato',k:'a'},
+  {e:'🍇',w:'uvas',k:'f'},{e:'👗',w:'vestido',k:'r'},{e:'🐮',w:'vaca',k:'a'},{e:'🍓',w:'fresa',k:'f'},
+  {e:'🧢',w:'gorra',k:'r'},{e:'🐸',w:'sapo',k:'a'},{e:'🍉',w:'sandía',k:'f'},{e:'👟',w:'zapatillas',k:'r'}
+];
+const HIDDEN = [
+  {a:'🍌',w:'el plátano',clues:['Es una fruta.','Es larga y amarilla.','A los monos les encanta.'],opts:['🍌','🥕','🌽']},
+  {a:'☂️',w:'el paraguas',clues:['Lo usamos cuando llueve.','Se abre y se cierra.','Nos cubre la cabeza.'],opts:['🧢','☂️','🧤']},
+  {a:'🦒',w:'la jirafa',clues:['Es un animal.','Tiene manchas.','Tiene el cuello muy, muy largo.'],opts:['🐯','🦒','🐴']},
+  {a:'🪥',w:'el cepillo de dientes',clues:['Lo usamos en el baño.','Le ponemos pasta.','Sirve para limpiar los dientes.'],opts:['🥄','🪥','🖍️']},
+  {a:'🚌',w:'el bus',clues:['Tiene ruedas.','Lleva a muchas personas.','Algunos niños van en él al colegio.'],opts:['🚲','🚌','✈️']},
+  {a:'🍦',w:'el helado',clues:['Es muy frío.','Es dulce.','Se derrite si hace calor.'],opts:['🍦','🍞','🥚']}
+];
+const ABSURD = [
+  {s:['El perro','🐶','canta en el árbol','🌳'],ok:false,fix:'El perro ladra en el patio. 🐶'},
+  {s:['La niña','👧','toma leche','🥛'],ok:true},
+  {s:['El pez','🐟','vuela en el cielo','☁️'],ok:false,fix:'El pez nada en el agua. 🐟💧'},
+  {s:['Mamá','👩','se pone los zapatos en las manos','👟'],ok:false,fix:'Mamá se pone los zapatos en los pies. 👟'},
+  {s:['El sol','☀️','sale de día','🏙️'],ok:true},
+  {s:['El gato','🐱','come con tenedor y cuchillo','🍴'],ok:false,fix:'El gato toma leche en su plato. 🐱🥛'},
+  {s:['Papá','👨','lee un cuento','📖'],ok:true}
+];
+const PAIRS_SETS = [
+  [{a:'🔑',aw:'llave',b:'🚪',bw:'puerta',s:'La llave abre la puerta.'},
+   {a:'🌙',aw:'luna',b:'🌃',bw:'noche',s:'La luna sale en la noche.'},
+   {a:'🪥',aw:'cepillo',b:'🦷',bw:'dientes',s:'Con el cepillo limpio mis dientes.'}],
+  [{a:'☂️',aw:'paraguas',b:'🌧️',bw:'lluvia',s:'Uso el paraguas cuando hay lluvia.'},
+   {a:'🥄',aw:'cuchara',b:'🍲',bw:'sopa',s:'Tomo la sopa con la cuchara.'},
+   {a:'✏️',aw:'lápiz',b:'📄',bw:'papel',s:'Dibujo en el papel con mi lápiz.'}],
+  [{a:'🧦',aw:'medias',b:'👟',bw:'zapatillas',s:'Me pongo las medias y luego las zapatillas.'},
+   {a:'🐝',aw:'abeja',b:'🌻',bw:'flor',s:'La abeja visita la flor.'},
+   {a:'⚽',aw:'pelota',b:'🥅',bw:'arco',s:'Pateo la pelota hacia el arco.'}]
+];
+const PHRASES = [
+  [{e:'👧',w:'La niña'},{e:'🍎',w:'come'},{e:'🍏',w:'una manzana'}],
+  [{e:'🐶',w:'El perro'},{e:'🦴',w:'muerde'},{e:'🦴',w:'el hueso'}],
+  [{e:'👦',w:'El niño'},{e:'⚽',w:'patea'},{e:'⚽',w:'la pelota'}],
+  [{e:'🐦',w:'El pájaro'},{e:'🪺',w:'está'},{e:'🌳',w:'en el árbol'}],
+  [{e:'👵',w:'La abuela'},{e:'🍳',w:'cocina'},{e:'🥞',w:'el desayuno'}]
+];
+// verbos distintos para el ícono de la acción
+PHRASES[0][1].e='😋'; PHRASES[1][1].e='😬'; PHRASES[2][1].e='🦵'; PHRASES[3][1].e='📍'; PHRASES[4][1].e='👩‍🍳';
+const STORY = ['Había una vez un perrito 🐶 que perdió su pelota ⚽.','La buscó en el jardín 🌷 y en la cocina 🍳.','¿Dónde crees que estaba la pelota? ¿Y qué pasó después? Cuéntalo con tus palabras.'];
+
+/* ---------- MAPA ---------- */
+function drawMap(){
+  $('map').innerHTML = Object.entries(GAMES).map(([k,g],i)=>
+    `<button class="island" style="background:${g.color}" onclick="start('${k}')">
+      ${done[k]?'<span class="done">⭐</span>':''}
+      <span class="big">${g.icon}</span><b>${i+1}. ${g.name}</b><span class="lvl">${g.lvl}</span></button>`).join('');
+}
+drawMap();
+
+function start(k){ current=k; step=0; fb(''); go('game'); ({cat:playCat,hid:playHid,abs:playAbs,par:playPar,fra:playFra})[k](); }
+function finish(){
+  done[current]=true; try{localStorage.setItem('adp_done',JSON.stringify(done))}catch(e){}
+  addStar(3); confetti();
+  $('winTitle').textContent='¡Terminaste '+GAMES[current].name+'!';
+  $('winSub').textContent='Ganaste 3 estrellas extra ⭐⭐⭐';
+  go('win'); say('¡Felicitaciones! Terminaste la isla '+GAMES[current].name+'. Ganaste tres estrellas.');
+}
+
+/* ---------- 1. CATEGORÍAS ---------- */
+let catList;
+function playCat(){ catList = shuffle(CAT_ITEMS).slice(0,8); step=0; catRound(); }
+function catRound(){
+  if(step>=catList.length) return finish();
+  bar(step,catList.length); fb('');
+  const it = catList[step];
+  $('stage').innerHTML = `<div class="item pop" id="it">${it.e}</div><div class="word">${it.w}</div>
+    <div class="row">${BASKETS.map(b=>`<button class="choice basket" data-k="${b.k}">${b.e}<small>${b.t}</small></button>`).join('')}</div>`;
+  $('it').onclick=()=>say(it.w);
+  msg(`¿En qué canasta va ${it.w}?`);
+  document.querySelectorAll('.basket').forEach(b=>b.onclick=()=>{
+    if(b.dataset.k===it.k){
+      b.classList.add('ok'); addStar(); const t=BASKETS.find(x=>x.k===it.k).t.toLowerCase();
+      fb(praise()+' '+it.w+' va con '+t+'.'); say(praise()+' '+it.w+' va con '+t);
+      step++; setTimeout(catRound,1700);
+    } else { b.classList.add('bad'); fb(RETRY,'var(--c1)'); say(RETRY); setTimeout(()=>b.classList.remove('bad'),500); }
+  });
+}
+
+/* ---------- 2. PALABRA ESCONDIDA ---------- */
+let hidList, clueN;
+function playHid(){ hidList = shuffle(HIDDEN).slice(0,5); step=0; hidRound(); }
+function hidRound(){
+  if(step>=hidList.length) return finish();
+  bar(step,hidList.length); fb(''); clueN=1;
+  const h = hidList[step];
+  $('stage').innerHTML = `<div class="item">🎁</div><div id="clues"></div>
+    <div class="row"><button class="btn" style="background:var(--c3)" id="more">💡 Otra pista</button></div>
+    <div class="row">${shuffle(h.opts).map(o=>`<button class="choice" data-o="${o}">${o}</button>`).join('')}</div>`;
+  const show=()=>{ $('clues').innerHTML=h.clues.slice(0,clueN).map(c=>`<div class="clue">${c}</div>`).join(''); say(h.clues[clueN-1]); $('more').style.visibility=clueN<h.clues.length?'visible':'hidden'; };
+  msg('Escucha las pistas. ¿Qué escondí en la caja?'); setTimeout(show,2300);
+  $('more').onclick=()=>{ if(clueN<h.clues.length){clueN++;show();} };
+  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.o===h.a){
+      b.classList.add('ok'); addStar(); fb('¡Sí! Es '+h.w+'.'); say(praise()+' Es '+h.w);
+      document.querySelector('.item').textContent=h.a; step++; setTimeout(hidRound,2000);
+    } else { b.classList.add('bad'); fb(RETRY,'var(--c1)'); say(RETRY); setTimeout(()=>b.classList.remove('bad'),500);
+      if(clueN<h.clues.length){clueN++;setTimeout(show,900);} }
+  });
+}
+
+/* ---------- 3. ORACIONES ABSURDAS ---------- */
+let absList;
+function playAbs(){ absList = shuffle(ABSURD).slice(0,6); step=0; absRound(); }
+function absRound(){
+  if(step>=absList.length) return finish();
+  bar(step,absList.length); fb('');
+  const a = absList[step], text = a.s[0]+' '+a.s[2]+'.';
+  $('stage').innerHTML = `<div class="sentence">${a.s[0]} <span class="e">${a.s[1]}</span> ${a.s[2]} <span class="e">${a.s[3]}</span></div>
+    <div class="row"><button class="choice" data-v="1">👍<small>Tiene sentido</small></button>
+    <button class="choice" data-v="0">🤪<small>¡Es absurdo!</small></button></div><div id="fix"></div>`;
+  msg('Escucha: '+text+' ¿Tiene sentido o es absurdo?');
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+    const v = b.dataset.v==='1';
+    if(v===a.ok){
+      b.classList.add('ok'); addStar();
+      if(a.ok){ fb(praise()+' Esa oración sí tiene sentido.'); say(praise()+' Esa oración sí tiene sentido.'); step++; setTimeout(absRound,2000); }
+      else{ fb('¡Bien visto! Es absurdo. ¿Cómo lo dirías bien?'); say('¡Bien visto! Es absurdo. ¿Cómo lo dirías bien?');
+        $('fix').innerHTML=`<div class="row"><button class="btn" style="background:var(--c4)" id="showFix">✅ Escuchar la forma correcta</button></div>`;
+        $('showFix').onclick=()=>{ $('fix').innerHTML=`<div class="clue">${a.fix}</div><div class="row"><button class="btn" style="background:var(--c2)" id="nx">Siguiente ➡️</button></div>`; say(a.fix); $('nx').onclick=()=>{step++;absRound();}; };
+      }
+    } else { b.classList.add('bad'); fb(RETRY,'var(--c1)'); say(RETRY); setTimeout(()=>b.classList.remove('bad'),500); }
+  });
+}
+
+/* ---------- 4. PAREJAS ---------- */
+let parSets, selA=null, matched=0;
+function playPar(){ parSets = shuffle(PAIRS_SETS); step=0; parRound(); }
+function parRound(){
+  if(step>=parSets.length) return finish();
+  bar(step,parSets.length); fb(''); selA=null; matched=0;
+  const set = parSets[step];
+  $('stage').innerHTML = `<div class="pairs"><div class="col">${shuffle(set).map(p=>`<button class="choice" data-a="${p.aw}">${p.a}<small>${p.aw}</small></button>`).join('')}</div>
+    <div class="col">${shuffle(set).map(p=>`<button class="choice" data-b="${p.aw}">${p.b}<small>${p.bw}</small></button>`).join('')}</div></div>`;
+  msg('Une las parejas que van juntas. Toca uno de la izquierda y luego su pareja.');
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-a]').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); selA=b; say(b.dataset.a);
+  });
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
+    if(!selA){ fb('Primero toca una imagen de la izquierda 👈','var(--c4)'); return; }
+    if(b.dataset.b===selA.dataset.a){
+      const p = set.find(x=>x.aw===b.dataset.b);
+      selA.classList.remove('sel'); selA.classList.add('ok','gone'); b.classList.add('ok','gone'); selA=null;
+      addStar(); matched++; fb(p.s); say(p.s);
+      if(matched===set.length){ step++; setTimeout(parRound,2600); }
+    } else { b.classList.add('bad'); fb(RETRY,'var(--c1)'); say(RETRY); setTimeout(()=>b.classList.remove('bad'),500); }
+  });
+}
+
+/* ---------- 5. ARMA LA FRASE + HISTORIA ---------- */
+let fraList, built;
+function playFra(){ fraList = shuffle(PHRASES).slice(0,4); step=0; fraRound(); }
+function fraRound(){
+  if(step>=fraList.length) return storyEnd();
+  bar(step,fraList.length+1); fb(''); built=[];
+  const ph = fraList[step];
+  $('stage').innerHTML = `<div class="slots" id="slots"></div>
+    <div class="row" id="pool">${shuffle(ph.map((t,i)=>({...t,i}))).map(t=>`<button class="tile" data-i="${t.i}">${t.e}<small>${t.w}</small></button>`).join('')}</div>
+    <div class="row"><button class="btn" style="background:var(--c1)" id="reset">↩️ Empezar de nuevo</button></div>`;
+  msg('Toca las tarjetas en orden para armar la frase.');
+  $('reset').onclick=fraRound;
+  document.querySelectorAll('#pool .tile').forEach(t=>t.onclick=()=>{
+    const i=+t.dataset.i; say(ph[i].w);
+    if(i===built.length){
+      built.push(i); $('slots').appendChild(t); t.onclick=null;
+      if(built.length===ph.length){ const s=ph.map(x=>x.w).join(' ')+'.'; addStar(); fb('📢 '+s); say(praise()+' '+s); step++; setTimeout(fraRound,2600); }
+    } else { t.classList.add('bad'); fb('Esa va después. ¿Qué va primero?','var(--c1)'); setTimeout(()=>t.classList.remove('bad'),500); }
+  });
+}
+function storyEnd(){
+  bar(fraList.length,fraList.length+1); fb(''); let i=0;
+  $('stage').innerHTML = `<div class="item">📖</div><div id="st"></div><div class="row"><button class="btn" style="background:var(--c2)" id="nx">Seguir el cuento ➡️</button></div>`;
+  msg('¡Ahora contamos un cuento juntos!');
+  const next=()=>{
+    if(i<STORY.length){ $('st').innerHTML+=`<div class="clue">${STORY[i]}</div>`; say(STORY[i]); i++;
+      if(i===STORY.length) $('nx').textContent='🏁 ¡Terminé mi cuento!'; }
+    else { bar(1,1); finish(); }
+  };
+  $('nx').onclick=next; setTimeout(next,1800);
+}
+
+/* ---------- CONFETI ---------- */
+function confetti(){
+  const c=$('confetti'), x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight;
+  const cols=['#FF7A59','#2EC4B6','#FFB703','#8E7DFF','#3FA34D'];
+  const ps=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:4+Math.random()*6,vy:2+Math.random()*3,vx:-1.5+Math.random()*3,c:cols[Math.random()*5|0],a:Math.random()*6}));
+  let f=0; (function draw(){ x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore();});
+    if(++f<180) requestAnimationFrame(draw); else x.clearRect(0,0,c.width,c.height); })();
+}
+</script>
+</body>
+</html>
